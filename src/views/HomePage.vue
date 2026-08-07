@@ -17,6 +17,9 @@
         <strong>Signed in</strong>
         <p>{{ authUser?.profile.email }}</p>
         <ion-button @click="signOut">Sign out</ion-button>
+        <ion-button @click="callApi">Call API</ion-button>
+        <p v-if="apiResult">{{ apiResult }}</p>
+        <p v-if="apiError" class="error">{{ apiError }}</p>
       </div>
     </ion-content>
   </ion-page>
@@ -24,7 +27,22 @@
 
 <script setup lang="ts">
 import { IonButton, IonContent, IonHeader, IonPage, IonTitle, IonToolbar } from '@ionic/vue';
+import { ref } from 'vue'
 import { authUser, signOut } from '@/auth/authService'
+import { fetchHelloWorld } from '@/api/helloWorld'
+
+const apiResult = ref('')
+const apiError = ref('')
+
+async function callApi() {
+  apiError.value = ''
+  apiResult.value = ''
+  try {
+    apiResult.value = await fetchHelloWorld()
+  } catch (e) {
+    apiError.value = e instanceof Error ? e.message : String(e)
+  }
+}
 </script>
 
 <style scoped>
@@ -50,5 +68,9 @@ import { authUser, signOut } from '@/auth/authService'
   color: #8c8c8c;
 
   margin: 8px 0 16px;
+}
+
+#container p.error {
+  color: #eb445a;
 }
 </style>
