@@ -1,13 +1,15 @@
-name: Deploy testing
+name: Deploy
 
-# Throwaway pipeline evaluating S3 as a Terraform-automatable alternative to
-# Netlify (see angelxehg/infra terraform/5-workloads). Syncs the build to a
-# private S3 bucket for inspection only, Netlify keeps serving the real site.
+# Builds and syncs to the shared static-sites S3 bucket behind CloudFront (see
+# angelxehg/infra terraform/2-services and terraform/5-workloads). Auth is via
+# an OIDC IAM role, no static keys. Netlify keeps serving the real custom
+# domain in parallel; a custom domain for this pipeline is still out of scope.
 on:
   push:
     branches: [main]
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
@@ -32,8 +34,9 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@v6
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
 
-      - run: aws s3 sync dist/ "s3://${{ vars.AWS_S3_TESTING_BUCKET }}" --delete
+      - run: aws s3 sync dist/ "s3://${{ vars.AWS_S3_BUCKET }}/${{ vars.AWS_S3_PREFIX }}" --delete
+
+      - run: aws cloudfront create-invalidation --distribution-id "${{ vars.AWS_CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/*"
