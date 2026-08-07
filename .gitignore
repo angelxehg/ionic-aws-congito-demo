@@ -30,3 +30,11 @@ npm-debug.log*
 /platforms
 /plugins
 /www
+
+# Local Netlify folder
+.netlify
+
+# Environment variables
+.env
+.env.*
+!.env.example
