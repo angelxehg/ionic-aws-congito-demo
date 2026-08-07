@@ -11,7 +11,7 @@ export const oidcConfig: UserManagerSettings = {
   redirect_uri: `${window.location.origin}/auth/callback`,
   post_logout_redirect_uri: cognitoLogoutUri,
   response_type: 'code',
-  scope: 'openid email profile',
+  scope: import.meta.env.VITE_COGNITO_SCOPE,
   userStore: new WebStorageStateStore({ store: window.localStorage }),
 }
 
